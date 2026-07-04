@@ -7,6 +7,7 @@ let
         niri = "niri";
         alacritty = "alacritty";
         rofi = "rofi";
+        mango = "mango";
     };
 in
 
@@ -37,6 +38,5 @@ in
         nerd-fonts.cousine
         fastfetch
         psmisc
-        spotify-qt
     ];
 }
