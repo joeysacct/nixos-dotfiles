@@ -7,24 +7,29 @@
             inputs.nixpkgs.follows = "nixpkgs";
         };
 
+        chaotic = {
+            url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
+        };
+
         noctalia = {
             url = "github:noctalia-dev/noctalia";
             # inputs.nixpkgs.follows = "nixpkgs";
         };
     };
 
-    outputs = inputs@{ self, nixpkgs, home-manager, ... }: {
+    outputs = inputs@{ self, nixpkgs, home-manager, chaotic, ... }: {
         nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
             system = "x86_64-linux";
             specialArgs = { inherit inputs; };
             modules = [
+                chaotic.nixosModules.default
                 ./configuration.nix
                 home-manager.nixosModules.home-manager {
                     home-manager = {
                         useGlobalPkgs = true;
                         useUserPackages = true;
                         users.joeysacct = import ./home.nix;
-                        backupFileExtension = "backup"; 
+                        backupFileExtension = "backup";
                     };
                 }
 

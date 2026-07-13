@@ -1,6 +1,6 @@
 { config, pkgs, inputs, ... }:
 
-let 
+let
     dotfiles = "${config.home.homeDirectory}/nixos-dotfiles/config";
     create_symlink = path: config.lib.file.mkOutOfStoreSymlink path;
     configs = {
@@ -27,11 +27,20 @@ in
         '';
     };
 
+    services.udiskie = {
+        enable = true;
+        settings = {
+            program_options = {
+                file_manager = "${pkgs.kdePackages.dolphin}/bin/dolphin";
+            };
+        };
+    };
+
     xdg.configFile = builtins.mapAttrs (name: subpath: {
         source = create_symlink "${dotfiles}/${subpath}/";
         recursive = true;
     }) configs;
-    
+
     home.packages = with pkgs; [
         swaybg
         nerd-fonts.cousine
