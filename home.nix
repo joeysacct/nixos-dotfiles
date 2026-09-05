@@ -1,25 +1,28 @@
 { config, pkgs, inputs, ... }:
 
 let
+    username = "joeysacct";
     dotfiles = "${config.home.homeDirectory}/nixos-dotfiles/config";
     create_symlink = path: config.lib.file.mkOutOfStoreSymlink path;
     configs = {
         niri = "niri";
         alacritty = "alacritty";
+        ly = "ly";
         rofi = "rofi";
     };
 in
 
 {
-    home.username = "joeysacct";
-    home.homeDirectory = "/home/joeysacct";
+    home.username = "${username}";
+    home.homeDirectory = "/home/${username}";
     programs.git.enable = true;
     home.stateVersion = "26.05";
 
     programs.bash = {
         enable = true;
         shellAliases = {
-            btw = "echo nixos works!";
+            v = "vim .";
+	    pyzi = "~/Documents/pystuff/fm/dist/main";
         };
 
         bashrcExtra = ''
@@ -36,16 +39,31 @@ in
         };
     };
 
-    xdg.configFile = builtins.mapAttrs (name: subpath: {
+
+    xdg.configFile = {
+        "qt5ct/qt5ct.conf".text = ''
+          [General]
+          color_scheme_path=~/.config/qt5ct/colors/noctalia.conf
+        '';
+
+        "qt6ct/qt6ct.conf".text = ''
+          [General]
+          color_scheme_path=~/.config/qt6ct/colors/noctalia.conf
+        '';
+    }
+    // builtins.mapAttrs (name: subpath: {
         source = create_symlink "${dotfiles}/${subpath}/";
         recursive = true;
     }) configs;
+    
 
     home.packages = with pkgs; [
         swaybg
         nerd-fonts.cousine
         fastfetch
         psmisc
+        pywalfox-native
         spotify-qt
+        prismlauncher
     ];
 }

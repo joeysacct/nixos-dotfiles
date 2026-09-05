@@ -1,5 +1,11 @@
 { config, lib, pkgs, inputs, ... }:
-
+let
+  unstable = import inputs.nixpkgs-unstable { 
+     system = pkgs.system;
+     config.allowUnfree = true;
+  };
+  pkgs-mesa = import inputs.nixpkgs-mesa { inherit (pkgs.stdenv.hostPlatform) system; };
+in
 {
   imports =
     [
@@ -10,17 +16,33 @@
   # chaotic.scx.scheduler = "scx_lavd";
 
   boot.kernelPackages = pkgs.linuxPackages_cachyos;
-  boot.loader.grub = { # noooooooo grub moment
+
+  # boot.loader.grub = { # noooooooo grub moment
+  #   enable = true;
+  #   efiSupport = true;
+  #   device = "nodev";
+  #   useOSProber = true;
+  # };
+  boot.loader.grub.enable =false;
+
+
+  boot.loader.systemd-boot = {
     enable = true;
-    efiSupport = true;
-    device = "nodev";
-    useOSProber = true;
+    configurationLimit = 5;
   };
+  
   boot.loader.efi.efiSysMountPoint = "/boot/efi";
   boot.loader.efi.canTouchEfiVariables = true;
 
+  boot.loader.timeout = 0; # if menu is needed, hold space during boot.
+
   networking.hostName = "nixos"; # Define your hostname.
   networking.networkmanager.enable = true;
+  networking.wireguard.enable = true;
+  services.resolved.enable = true;
+  services.tailscale.enable = true;
+  services.mullvad-vpn.enable = true;
+  services.mullvad-vpn.package = pkgs.mullvad-vpn;
 
   time.timeZone = "America/Chicago";
 
@@ -46,6 +68,13 @@
   services.upower.enable = true;
   services.udisks2.enable = true;
 
+  hardware.graphics = {
+    enable = true;
+    enable32Bit = true;
+    package = pkgs-mesa.mesa.drivers;
+    package32 = pkgs-mesa.pkgsi686Linux.mesa.drivers;
+
+  };
   # Enable touchpad support (enabled default in most desktopManager).
   services.libinput.enable = true;
 
@@ -87,6 +116,8 @@
     vim
     wget
     git
+    fzf
+    ripgrep
     alacritty
     niri # needed for niri.
     xwayland-satellite # needed for niri.
@@ -94,8 +125,15 @@
     rofi # launcher
     inputs.noctalia.packages.${pkgs.system}.default
     quickshell
-    discord
+    (discord.override {
+        withVencord = true;
+    })
     spotify
+    mullvad-vpn
+    qownnotes
+    neovim
+    luaPackages.tree-sitter-cli
+    gcc
   ];
 
   fonts.packages = with pkgs; [
